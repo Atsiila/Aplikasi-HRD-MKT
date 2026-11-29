@@ -6,7 +6,7 @@ tags:
   - status/in-progress
 status: in-progress
 created: 2026-11-30
-last_updated: 2026-11-30 02:54:00
+last_updated: 2026-11-30 03:10:00
 tech_stack:
   - "[[Laravel 11]]"
   - "[[PHP 8.3]]"
@@ -55,6 +55,7 @@ aplikasi-hrd-ujikom-fix-2/
 ```
 
 ## ✅ Completed Features & Work Log
+- **[2026-11-30] [[Pembaruan README.md Proyek]]**: Mengganti template README bawaan Laravel pada `README.md` dengan dokumentasi lengkap `Aplikasi-HRD-MKT` (fitur Portal Admin & Portal Pegawai, tech stack, prasyarat, panduan instalasi, catatan HTTPS kamera/GPS, dan struktur direktori).
 - **[2026-11-30] [[Persiapan Push GitHub & .gitignore]]**: Menambahkan `/public/uploads/` ke `.gitignore` agar file unggahan uji coba (foto wajah, absensi, profil) tidak ikut ter-commit, serta mempersiapkan commit lokal untuk push ke repository GitHub baru.
 - **[2026-11-30] [[Rebranding ke Aplikasi-HRD-MKT]]**: Mengubah nama proyek menjadi `Aplikasi-HRD-MKT` pada `.env`, `config/app.php`, judul halaman (`template.blade.php`, `templateHome.blade.php`, `user/template.blade.php`, `auth/login.blade.php`, `welcome.blade.php`), sidebar & navbar Admin/User, serta footer.
 - **[2026-11-30] [[Slim Docked Sidebar Portal User]]**: Merampingkan sidebar User menjadi `215px` menempel rapi di sisi kiri (menghapus `ms-4 my-3` di `include/user/sidebar.blade.php`), menyesuaikan `.main-content` `margin-left: 215px`, serta memperbaiki `width` & `padding` `.nav-link` di `public/user/assets/css/skeuomorphism-theme.css` agar pill aktif tidak melebar keluar batas sidebar.
