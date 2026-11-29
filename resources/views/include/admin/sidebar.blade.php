@@ -3,7 +3,7 @@
     <div class="app-brand demo py-3 px-4 d-flex align-items-center justify-content-between">
         <a href="{{ route('home') }}" class="app-brand-link d-flex align-items-center">
             <i class="bx bx-buildings fs-3 text-light"></i>
-            <span class="app-brand-text demo menu-text fw-bold ms-2 text-light">APLIKASI - HRD</span>
+            <span class="app-brand-text demo menu-text fw-bold ms-2 text-light">Aplikasi-HRD-MKT</span>
         </a>
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large d-block d-xl-none">
             <i class="bx bx-chevron-left bx-sm align-middle text-light"></i>
@@ -53,6 +53,23 @@
             </a>
         </li>
 
+        <li class="menu-item {{ request()->routeIs('lokasi-kantor.*') ? 'active' : '' }}">
+            <a href="{{ route('lokasi-kantor.index') }}" class="menu-link text-light">
+                <i class="menu-icon tf-icons bx bx-map-pin text-info"></i>
+                <div>Lokasi Kantor</div>
+            </a>
+        </li>
+
+        <li class="menu-item {{ request()->routeIs('absensi.*') ? 'active' : '' }}">
+            <a href="{{ route('absensi.index') }}" class="menu-link d-flex justify-content-between align-items-center text-light">
+                <div class="d-flex align-items-center">
+                    <i class="menu-icon tf-icons bx bx-time-five text-success"></i>
+                    <span>Absensi</span>
+                </div>
+                <span id="absensi-notif" class="badge bg-success" style="display: none;"></span>
+            </a>
+        </li>
+
         <li class="menu-item {{ url()->current() == route('rekrutmen.index') ? 'active' : '' }}">
             <a href="{{ route('rekrutmen.index') }}" class="menu-link text-light">
                 <i class="menu-icon tf-icons bx bx-group text-warning"></i> <!-- Icon with yellow color -->
@@ -66,9 +83,18 @@
                     <i class="menu-icon bx bx-user-check text-danger"></i> <!-- Icon with red color -->
                     <span>Aprove Cuti</span>
                 </div>
-                @if (isset($cutiNotifications) && $cutiNotifications->count() > 0)
-                    <span class="badge bg-danger">{{ $cutiNotifications->count() }}</span>
+                @if (isset($cutiNotifications) && $cutiNotifications > 0)
+                    <span class="badge bg-danger">{{ $cutiNotifications }}</span>
                 @endif
+            </a>
+        </li>
+
+        <li class="menu-item {{ request()->routeIs('cuti.lihatcuti') ? 'active' : '' }}">
+            <a href="{{ route('cuti.lihatcuti') }}" class="menu-link text-light">
+                <div class="d-flex align-items-center">
+                    <i class="menu-icon bx bx-calendar text-danger"></i>
+                    <span>Lihat Cuti</span>
+                </div>
             </a>
         </li>
 
@@ -89,6 +115,13 @@
             <a href="{{ route('berkas.index') }}" class="menu-link text-light">
                 <i class="menu-icon bx bx-paperclip text-purple"></i> <!-- Icon with purple color -->
                 <div>Berkas Pribadi</div>
+            </a>
+        </li>
+
+        <li class="menu-item {{ request()->routeIs('activity-logs.*') ? 'active' : '' }}">
+            <a href="{{ route('activity-logs.index') }}" class="menu-link text-light">
+                <i class="menu-icon bx bx-history text-warning"></i>
+                <div>Log Aktivitas</div>
             </a>
         </li>
 
@@ -121,27 +154,11 @@
 </aside>
 
 <style>
-    /* Dark theme styles */
-    .bg-dark-theme {
-        background-color: #333;
-        color: #fff;
-    }
     .menu-link {
-        color: #fff;
-    }
-    .menu-item.active .menu-link,
-    .menu-item:hover .menu-link {
-        background-color: #444;
-        color: #fff;
+        color: #e2e8f0;
     }
     .menu-header {
-        color: #aaa;
-    }
-    .menu-sub .menu-item {
-        background-color: #444;
-    }
-    .menu-sub .menu-item.active .menu-link {
-        background-color: #555;
+        color: #94a3b8;
     }
     .badge.bg-danger {
         background-color: #e74c3c;
@@ -194,10 +211,51 @@
            });
        }
    
+       let lastAnnouncedAbsensiId = 0;
+
+       async function updateAbsensiNotif() {
+           try {
+               const res = await fetch('{{ route('absensi.notifications') }}', {
+                   headers: { 'Accept': 'application/json' }
+               });
+               if (!res.ok) return;
+               const response = await res.json();
+               const absensiBadge = document.getElementById('absensi-notif');
+               if (!absensiBadge) return;
+
+               if (response.count > 0) {
+                   absensiBadge.textContent = response.count;
+                   absensiBadge.style.display = 'inline-block';
+
+                   if (response.latest_id && response.latest_id > lastAnnouncedAbsensiId && response.latest_name) {
+                       lastAnnouncedAbsensiId = response.latest_id;
+                       if (typeof Swal !== 'undefined') {
+                           Swal.fire({
+                               toast: true,
+                               position: 'top-end',
+                               icon: response.latest_late ? 'warning' : 'success',
+                               title: `Absensi Baru: ${response.latest_name}`,
+                               text: `Masuk pukul ${response.latest_time || '-'}${response.latest_late ? ' (Telat)' : ''}`,
+                               showConfirmButton: false,
+                               timer: 4500,
+                               timerProgressBar: true
+                           });
+                       }
+                   }
+               } else {
+                   absensiBadge.style.display = 'none';
+               }
+           } catch (e) {
+               console.log('Gagal memuat notifikasi absensi');
+           }
+       }
+
        // Jalankan saat halaman dimuat
        $(document).ready(function() {
            updateIzinSakitNotif();
+           updateAbsensiNotif();
            setInterval(updateIzinSakitNotif, 5000); // Cek setiap 5 detik
+           setInterval(updateAbsensiNotif, 5000);
        });
    </script>
    

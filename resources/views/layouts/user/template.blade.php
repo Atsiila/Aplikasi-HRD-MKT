@@ -7,9 +7,10 @@
     <link rel="apple-touch-icon" sizes="76x76" href="{{ asset('user/assets/img/apple-icon.png') }}">
     <link rel="icon" type="image/png" href="{{ asset('user/assets/img/favicon.png') }}">
     <title>
-        Argon Dashboard 2 by Creative Tim
+        Aplikasi-HRD-MKT
     </title>
     <!--     Fonts and icons     -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
     <!-- Nucleo Icons -->
     <link href="{{ asset('user/assets/css/nucleo-icons.css') }}" rel="stylesheet" />
@@ -19,6 +20,7 @@
     <link href="{{ asset('user/assets/css/nucleo-svg.css') }}" rel="stylesheet" />
     <!-- CSS Files -->
     <link id="pagestyle" href="{{ asset('user/assets/css/argon-dashboard.css?v=2.0.4') }}" rel="stylesheet" />
+    <link href="{{ asset('user/assets/css/skeuomorphism-theme.css') }}" rel="stylesheet" />
 
     {{-- calender --}}
     <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css' rel='stylesheet' />
@@ -26,39 +28,26 @@
     <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 
-    <style>
-        .bg-primary {
-            background-color: #0d6efd !important;
-        }
-
-        .text-white {
-            color: #ffffff !important;
-        }
-    </style>
-
-
 </head>
 
-<body class="g-sidenav-show   bg-gray-100">
-    <div class="min-height-300 bg-primary position-absolute w-100"></div>
+<body class="g-sidenav-show">
 
     {{-- awal sidebar --}}
     @include('include.user.sidebar')
     {{-- akhir sidebar --}}
 
 
-    <main class="main-content position-relative border-radius-lg ">
+    <main class="main-content position-relative border-radius-lg">
         <!-- Navbar -->
         @include('include.user.navbar')
 
-        @yield('content')
-
-        {{-- end calender --}}
+        <div class="flex-grow-1 pb-4">
+            @yield('content')
+        </div>
 
         {{-- Footer --}}
         @include('include.user.footer')
         {{-- / Footer --}}
-        </div>
     </main>
 
     <!--   Core JS Files   -->
@@ -241,6 +230,24 @@
             });
         </script>
     @endif
+    <script>
+        // Subtle 3D perspective tilt for .tilt-card (disabled on touch devices & reduced-motion)
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (window.matchMedia('(hover: none)').matches) return;
+            document.querySelectorAll('.tilt-card').forEach((card) => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    card.style.transform = `perspective(800px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg) translateY(-3px)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = '';
+                });
+            });
+        });
+    </script>
 </body>
 
 </html>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cutis;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,11 +15,24 @@ class CutisController extends Controller
         confirmDelete('Hapus Cuti!', 'Apakah Anda Yakin?');
         return view('user.cuti.index', compact('cuti'));
     }
+    
+    public function lihatmenu()
+    {
+        $today = Carbon::today('Asia/Jakarta')->toDateString();
+
+        $cutiHariIni = Cutis::with(['pegawai.jabatan'])
+            ->where('status_cuti', '!=', 'Ditolak')
+            ->whereDate('tanggal_mulai', '<=', $today)
+            ->whereDate('tanggal_selesai', '>=', $today)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('admin.cuti.lihatcuti', compact('cutiHariIni'));
+    }
 
     public function menu()
     {
         $cuti = Cutis::latest()->get();
-        $cutiNotifications = Cutis::where('status_cuti', 'Menunggu')->get();
 
         // Hitung total hari cuti untuk setiap record cuti
         foreach ($cuti as $item) {
@@ -27,7 +41,7 @@ class CutisController extends Controller
             $item->total_hari_cuti = $tanggalMulai->diffInDays($tanggalAkhir) + 1; // +1 agar tanggal mulai juga terhitung
         }
 
-        return view('admin.cuti.menu', compact('cuti', 'cutiNotifications'));
+        return view('admin.cuti.menu', compact('cuti'));
     }
 
     public function getNotifications()

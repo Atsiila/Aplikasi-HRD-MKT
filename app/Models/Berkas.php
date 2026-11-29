@@ -7,37 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Berkas extends Model
 {
-    protected $fillable = ['id', 'cv', 'kk', 'akte', 'ktp', 'id_user'];
-    public $timestamp = true;
     use HasFactory;
 
-    public function deleteCV()
-    {
-        if ($this->cv && file_exists(public_path('storage/cv/' . $this->cv))) {
-            return unlink(public_path('storage/cv/' . $this->cv));
-        }
-    }
+    protected $fillable = [
+        'id_user',
+        'file_cv',
+        'file_kk',
+        'file_ktp',
+        'file_akte',
+    ];
 
-    public function deleteKK()
-    {
-        if ($this->kk && file_exists(public_path('storage/kk/' . $this->kk))) {
-            return unlink(public_path('storage/kk/' . $this->kk));
-        }
-    }
-
-    public function deleteKTP()
-    {
-        if ($this->ktp && file_exists(public_path('storage/ktp/' . $this->ktp))) {
-            return unlink(public_path('storage/ktp/' . $this->ktp));
-        }
-    }
-
-    public function deleteAKTE()
-    {
-        if ($this->akte && file_exists(public_path('storage/akte/' . $this->akte))) {
-            return unlink(public_path('storage/akte/' . $this->akte));
-        }
-    }
+    public $timestamps = true;
 
     public function pegawai()
     {

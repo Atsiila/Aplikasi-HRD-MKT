@@ -9,6 +9,17 @@
                 <h5 class="mb-0">Edit pegawai</h5>
             </div>
             <div class="card-body">
+                @if ($errors->any())
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <strong>Gagal memperbarui data pegawai:</strong>
+                        <ul class="mb-0 mt-1">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
                 <form action="{{ route('pegawai.update', $pegawai->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
@@ -66,15 +77,6 @@
                         </div>
                     </div>
                     <div class="row mb-3">
-                        <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Alamat</label>
-                        <div class="col-sm-10">
-                            <div class="input-group input-group-merge">
-                                <textarea type="text" class="form-control" id="basic-icon-default-fullname" placeholder="Masukan Alamat Anda"
-                                    name="alamat">{{ old('alamat', $pegawai->alamat) }}</textarea>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
                         <label class="col-sm-2 col-form-label" for="basic-icon-default-fullname">Email</label>
                         <div class="col-sm-10">
                             <div class="input-group input-group-merge">
@@ -118,7 +120,7 @@
                     </div>
                     <!-- Menambahkan Field Provinsi -->
                     <div class="row mb-3">
-                        <label class="col-sm-2 col-form-label" for="provinsi">Provinsi</label>
+                        <label class="col-sm-2 col-form-label" for="provinsi">Alamat Pegawai</label>
                         <div class="col-sm-10">
                             <select id="provinsi" name="provinsi" class="form-control">
                                 <option value="" selected disabled>-- Pilih Provinsi --</option>
@@ -146,6 +148,22 @@
                             </select>
                         </div>
                     </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-2 col-form-label" for="office_setting_id">Lokasi yang akan ditempatkan</label>
+                        <div class="col-sm-10">
+                            <select id="office_setting_id" name="office_setting_id" class="form-control">
+                                <option value="">-- Pilih Kantor Penempatan --</option>
+                                @foreach ($kantors as $kantor)
+                                    <option value="{{ $kantor->id }}" {{ old('office_setting_id', $pegawai->office_setting_id) == $kantor->id ? 'selected' : '' }}>
+                                        {{ $kantor->nama_kantor }} (Radius {{ $kantor->radius_meters }} m)
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                    @include('admin.pegawai._face_input', ['pegawaiData' => $pegawai])
     
                     <!-- Save Button -->
                     <div class="row justify-content-end">
@@ -162,83 +180,88 @@
     
     @push('scripts')
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const apiBaseUrl = 'https://www.emsifa.com/api-wilayah-indonesia/api';
+        document.addEventListener("DOMContentLoaded", async function() {
             const provinsiSelect = document.getElementById('provinsi');
             const kabupatenSelect = document.getElementById('kabupaten');
             const kecamatanSelect = document.getElementById('kecamatan');
             const kelurahanSelect = document.getElementById('kelurahan');
-    
-            // Fetch data provinsi and select the existing value if any
-            fetch(`${apiBaseUrl}/provinces.json`)
-                .then(response => response.json())
-                .then(data => {
-                    data.forEach(provinsi => {
-                        provinsiSelect.innerHTML += `<option value="${provinsi.id}">${provinsi.name}</option>`;
-                    });
-                    provinsiSelect.value = "{{ $pegawai->provinsi }}"; // Set selected value if available
-                    loadKabupaten();
-                });
-    
-            // Event listener for Kabupaten
-            provinsiSelect.addEventListener('change', loadKabupaten);
-    
-            function loadKabupaten() {
-                const provinsiId = provinsiSelect.value;
-                kabupatenSelect.innerHTML = '<option value="" selected disabled>-- Pilih Kabupaten --</option>';
-                kecamatanSelect.innerHTML = '<option value="" selected disabled>-- Pilih Kecamatan --</option>';
-                kelurahanSelect.innerHTML = '<option value="" selected disabled>-- Pilih Kelurahan --</option>';
-    
-                if (provinsiId) {
-                    fetch(`${apiBaseUrl}/regencies/${provinsiId}.json`)
-                        .then(response => response.json())
-                        .then(data => {
-                            data.forEach(kabupaten => {
-                                kabupatenSelect.innerHTML += `<option value="${kabupaten.id}">${kabupaten.name}</option>`;
-                            });
-                            kabupatenSelect.value = "{{ $pegawai->kabupaten }}";
-                            loadKecamatan();
+
+            function resetSelect(select, placeholder) {
+                select.innerHTML = '';
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = placeholder;
+                opt.selected = true;
+                opt.disabled = true;
+                select.appendChild(opt);
+            }
+
+            async function loadOptions(url, select, placeholder, selectedValue = '') {
+                resetSelect(select, 'Memuat...');
+                select.disabled = true;
+                try {
+                    const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    const data = await response.json();
+                    resetSelect(select, placeholder);
+                    if (Array.isArray(data)) {
+                        data.forEach(item => {
+                            const opt = document.createElement('option');
+                            opt.value = item.id;
+                            opt.textContent = item.name;
+                            select.appendChild(opt);
                         });
+                    }
+                    if (selectedValue) {
+                        select.value = selectedValue;
+                    }
+                } catch (error) {
+                    console.error('Error fetching wilayah:', error);
+                    resetSelect(select, 'Gagal memuat data — pilih ulang');
+                } finally {
+                    select.disabled = false;
                 }
             }
-    
-            kabupatenSelect.addEventListener('change', loadKecamatan);
-    
-            function loadKecamatan() {
-                const kabupatenId = kabupatenSelect.value;
-                kecamatanSelect.innerHTML = '<option value="" selected disabled>-- Pilih Kecamatan --</option>';
-                kelurahanSelect.innerHTML = '<option value="" selected disabled>-- Pilih Kelurahan --</option>';
-    
-                if (kabupatenId) {
-                    fetch(`${apiBaseUrl}/districts/${kabupatenId}.json`)
-                        .then(response => response.json())
-                        .then(data => {
-                            data.forEach(kecamatan => {
-                                kecamatanSelect.innerHTML += `<option value="${kecamatan.id}">${kecamatan.name}</option>`;
-                            });
-                            kecamatanSelect.value = "{{ $pegawai->kecamatan }}";
-                            loadKelurahan();
-                        });
-                }
+
+            const initialProvinsi = @json((string) $pegawai->provinsi);
+            const initialKabupaten = @json((string) $pegawai->kabupaten);
+            const initialKecamatan = @json((string) $pegawai->kecamatan);
+            const initialKelurahan = @json((string) $pegawai->kelurahan);
+
+            await loadOptions('{{ url('/get-provinsi') }}', provinsiSelect, '-- Pilih Provinsi --', initialProvinsi);
+            if (provinsiSelect.value) {
+                await loadOptions(`{{ url('/get-kota') }}/${provinsiSelect.value}`, kabupatenSelect, '-- Pilih Kabupaten --', initialKabupaten);
             }
-    
-            kecamatanSelect.addEventListener('change', loadKelurahan);
-    
-            function loadKelurahan() {
-                const kecamatanId = kecamatanSelect.value;
-                kelurahanSelect.innerHTML = '<option value="" selected disabled>-- Pilih Kelurahan --</option>';
-    
-                if (kecamatanId) {
-                    fetch(`${apiBaseUrl}/villages/${kecamatanId}.json`)
-                        .then(response => response.json())
-                        .then(data => {
-                            data.forEach(kelurahan => {
-                                kelurahanSelect.innerHTML += `<option value="${kelurahan.id}">${kelurahan.name}</option>`;
-                            });
-                            kelurahanSelect.value = "{{ $pegawai->kelurahan }}";
-                        });
-                }
+            if (kabupatenSelect.value) {
+                await loadOptions(`{{ url('/get-kecamatan') }}/${kabupatenSelect.value}`, kecamatanSelect, '-- Pilih Kecamatan --', initialKecamatan);
             }
+            if (kecamatanSelect.value) {
+                await loadOptions(`{{ url('/get-kelurahan') }}/${kecamatanSelect.value}`, kelurahanSelect, '-- Pilih Kelurahan --', initialKelurahan);
+            }
+
+            provinsiSelect.addEventListener('change', () => {
+                resetSelect(kabupatenSelect, '-- Pilih Kabupaten --');
+                resetSelect(kecamatanSelect, '-- Pilih Kecamatan --');
+                resetSelect(kelurahanSelect, '-- Pilih Kelurahan --');
+                if (provinsiSelect.value) {
+                    loadOptions(`{{ url('/get-kota') }}/${provinsiSelect.value}`, kabupatenSelect, '-- Pilih Kabupaten --');
+                }
+            });
+
+            kabupatenSelect.addEventListener('change', () => {
+                resetSelect(kecamatanSelect, '-- Pilih Kecamatan --');
+                resetSelect(kelurahanSelect, '-- Pilih Kelurahan --');
+                if (kabupatenSelect.value) {
+                    loadOptions(`{{ url('/get-kecamatan') }}/${kabupatenSelect.value}`, kecamatanSelect, '-- Pilih Kecamatan --');
+                }
+            });
+
+            kecamatanSelect.addEventListener('change', () => {
+                resetSelect(kelurahanSelect, '-- Pilih Kelurahan --');
+                if (kecamatanSelect.value) {
+                    loadOptions(`{{ url('/get-kelurahan') }}/${kecamatanSelect.value}`, kelurahanSelect, '-- Pilih Kelurahan --');
+                }
+            });
         });
     </script>
     @endpush

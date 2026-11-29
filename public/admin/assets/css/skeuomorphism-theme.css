@@ -1,0 +1,439 @@
+/* ==========================================================================
+   Neo-Skeuomorphism Admin Theme
+   Tactile porcelain surfaces, recessed input wells, beveled hardware buttons
+   ========================================================================== */
+
+:root {
+    --skeuo-canvas: #e9ecf1;
+    --skeuo-surface-top: #ffffff;
+    --skeuo-surface-bottom: #f5f7fa;
+    --skeuo-well-bg: #eef1f6;
+    --skeuo-well-border: #d4dbe6;
+    --skeuo-ink: #14181f;
+    --skeuo-muted: #64748b;
+    --skeuo-accent-top: #3b82f6;
+    --skeuo-accent-bottom: #1d4ed8;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 18% 0%, #f5f7fb 0%, var(--skeuo-canvas) 65%) !important;
+    color: var(--skeuo-ink);
+}
+
+.layout-page,
+.content-wrapper {
+    background: transparent !important;
+}
+
+/* --- Tactile Dark Anodized Sidebar --- */
+#layout-menu.bg-dark-theme,
+.layout-menu.menu-vertical {
+    background: linear-gradient(180deg, #1f242d 0%, #14171d 100%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow: 6px 0 28px rgba(15, 23, 42, 0.24), inset -1px 0 0 rgba(255, 255, 255, 0.05) !important;
+    border-radius: 0 20px 20px 0 !important;
+}
+
+#layout-menu .menu-item .menu-link {
+    border-radius: 12px !important;
+    margin: 3px 10px !important;
+    padding: 0.62rem 0.9rem !important;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+#layout-menu .menu-item.active > .menu-link {
+    background: linear-gradient(180deg, #2d3442 0%, #202530 100%) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 4px 10px rgba(0, 0, 0, 0.38),
+        0 0 0 1px rgba(96, 165, 250, 0.28) !important;
+    color: #ffffff !important;
+}
+
+#layout-menu .menu-item:not(.active) > .menu-link:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+#layout-menu .menu-sub {
+    background: rgba(10, 12, 16, 0.35) !important;
+    border-radius: 12px;
+    margin: 4px 12px 6px;
+    padding: 4px 0;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+#layout-menu .menu-sub .menu-item {
+    background: transparent !important;
+}
+
+/* --- Tactile Porcelain Top Navbar --- */
+.layout-navbar {
+    background: linear-gradient(180deg, #ffffff 0%, #f3f5f9 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border-radius: 16px !important;
+    box-shadow:
+        0 8px 20px -6px rgba(15, 23, 42, 0.08),
+        0 2px 4px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 #ffffff !important;
+}
+
+/* --- Raised Tactile Cards --- */
+.card {
+    background: linear-gradient(180deg, var(--skeuo-surface-top) 0%, var(--skeuo-surface-bottom) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border-radius: 18px !important;
+    box-shadow:
+        0 12px 28px -8px rgba(15, 23, 42, 0.09),
+        0 3px 8px -2px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+
+.card-header {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+    padding: 1.15rem 1.35rem !important;
+}
+
+.card-body {
+    padding: 1.35rem !important;
+}
+
+/* --- Recessed Form Controls (Inputs, Selects, Textareas) --- */
+.form-control,
+.form-select {
+    background-color: var(--skeuo-well-bg) !important;
+    border: 1px solid var(--skeuo-well-border) !important;
+    border-radius: 12px !important;
+    color: var(--skeuo-ink) !important;
+    box-shadow:
+        inset 0 2px 4px rgba(15, 23, 42, 0.07),
+        0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #ffffff !important;
+    border-color: #3b82f6 !important;
+    box-shadow:
+        inset 0 1px 2px rgba(15, 23, 42, 0.05),
+        0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+}
+
+/* --- Tactile Hardware Switch --- */
+.form-switch .form-check-input {
+    width: 2.75em;
+    height: 1.45em;
+    background-color: #cbd5e1;
+    border: 1px solid #b8c4d4;
+    box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.16);
+    cursor: pointer;
+}
+
+.form-switch .form-check-input:checked {
+    background-color: #2563eb;
+    border-color: #1d4ed8;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25), 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+/* --- Beveled Tactile Buttons --- */
+.btn {
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
+    transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn-primary,
+.btn-info {
+    background: linear-gradient(180deg, var(--skeuo-accent-top) 0%, var(--skeuo-accent-bottom) 100%) !important;
+    border: 1px solid #1e40af !important;
+    color: #ffffff !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 4px 10px rgba(37, 99, 235, 0.28),
+        0 1px 2px rgba(15, 23, 42, 0.14) !important;
+}
+
+.btn-primary:hover,
+.btn-info:hover {
+    filter: brightness(1.05);
+}
+
+.btn-secondary,
+.btn-outline-secondary,
+.btn-outline-primary {
+    background: linear-gradient(180deg, #ffffff 0%, #eceff4 100%) !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #1e293b !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 3px 6px rgba(15, 23, 42, 0.08),
+        0 1px 2px rgba(15, 23, 42, 0.05) !important;
+}
+
+.btn-warning {
+    background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%) !important;
+    border: 1px solid #d97706 !important;
+    color: #1e293b !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 4px 10px rgba(245, 158, 11, 0.25) !important;
+}
+
+.btn-danger {
+    background: linear-gradient(180deg, #f87171 0%, #dc2626 100%) !important;
+    border: 1px solid #b91c1c !important;
+    color: #ffffff !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 4px 10px rgba(220, 38, 38, 0.25) !important;
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow:
+        inset 0 2px 4px rgba(15, 23, 42, 0.22),
+        0 1px 2px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* --- Tables & Badges --- */
+.table {
+    font-variant-numeric: tabular-nums;
+}
+
+.table thead th {
+    background: linear-gradient(180deg, #f3f5f8 0%, #e9edf3 100%) !important;
+    border-top: 1px solid #dfe5ee !important;
+    border-bottom: 1px solid #d5dce6 !important;
+    color: #475569 !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.table tbody tr:hover {
+    background-color: rgba(59, 130, 246, 0.04) !important;
+}
+
+.badge {
+    border-radius: 999px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(15, 23, 42, 0.08);
+    font-weight: 600;
+}
+
+/* --- Modals --- */
+.modal-content {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border-radius: 20px !important;
+    box-shadow:
+        0 24px 48px -12px rgba(15, 23, 42, 0.28),
+        inset 0 1px 0 #ffffff !important;
+}
+
+/* --- Global Breadcrumb / Page Header --- */
+.container-p-y > h4,
+h4.fw-bold {
+    color: var(--skeuo-ink) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.container-p-y > h4 .text-muted,
+h4.fw-bold .text-muted,
+.breadcrumb-item a {
+    color: #475569 !important;
+    font-weight: 500 !important;
+}
+
+.breadcrumb-item.active {
+    color: var(--skeuo-ink) !important;
+    font-weight: 600 !important;
+}
+
+/* --- Global Table Body Contrast --- */
+.table tbody tr td,
+.table tbody tr th {
+    color: #1e293b !important;
+    font-weight: 500;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+    vertical-align: middle;
+}
+
+.table tbody tr td .text-muted,
+.table tbody tr td small.text-muted {
+    color: #475569 !important;
+}
+
+/* --- Global DataTables Controls (v1 & v2) --- */
+.dataTables_wrapper,
+.dt-container {
+    padding: 0.25rem 0 0.75rem;
+}
+
+.dataTables_wrapper .row:first-child,
+.dt-container .dt-layout-row:first-child {
+    padding: 0.5rem 1.35rem 0.75rem;
+    align-items: center;
+}
+
+.dataTables_wrapper .row:last-child,
+.dt-container .dt-layout-row:last-child {
+    padding: 0.85rem 1.35rem 0.25rem;
+    align-items: center;
+}
+
+.dataTables_wrapper .dataTables_length label,
+.dataTables_wrapper .dataTables_filter label,
+.dt-container .dt-length label,
+.dt-container .dt-search label {
+    color: #334155 !important;
+    font-weight: 600 !important;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dataTables_wrapper .dataTables_length select,
+.dataTables_wrapper .dataTables_filter input,
+.dt-container .dt-length select,
+.dt-container .dt-search input {
+    background-color: var(--skeuo-well-bg) !important;
+    border: 1px solid var(--skeuo-well-border) !important;
+    border-radius: 10px !important;
+    color: var(--skeuo-ink) !important;
+    padding: 0.38rem 0.75rem !important;
+    box-shadow:
+        inset 0 2px 4px rgba(15, 23, 42, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    outline: none;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.dataTables_wrapper .dataTables_filter input:focus,
+.dataTables_wrapper .dataTables_length select:focus,
+.dt-container .dt-search input:focus,
+.dt-container .dt-length select:focus {
+    background-color: #ffffff !important;
+    border-color: #3b82f6 !important;
+    box-shadow:
+        inset 0 1px 2px rgba(15, 23, 42, 0.05),
+        0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dt-container .dt-info {
+    color: #475569 !important;
+    font-weight: 500;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button,
+.pagination .page-item .page-link,
+.dt-container .dt-paging .dt-paging-button {
+    background: linear-gradient(180deg, #ffffff 0%, #eceff4 100%) !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    color: #1e293b !important;
+    font-weight: 600 !important;
+    margin: 0 3px !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 2px 5px rgba(15, 23, 42, 0.08) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.pagination .page-item.active .page-link,
+.dt-container .dt-paging .dt-paging-button.current {
+    background: linear-gradient(180deg, var(--skeuo-accent-top) 0%, var(--skeuo-accent-bottom) 100%) !important;
+    border-color: #1e40af !important;
+    color: #ffffff !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 3px 8px rgba(37, 99, 235, 0.3) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+.pagination .page-item.disabled .page-link,
+.dt-container .dt-paging .dt-paging-button.disabled {
+    opacity: 0.55;
+    box-shadow: none !important;
+}
+
+/* --- Tactile Recessed Pill & Neumorphic KPI Icon Wells --- */
+.skeuo-pill-well {
+    background-color: var(--skeuo-well-bg);
+    border: 1px solid var(--skeuo-well-border);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+    box-shadow:
+        inset 0 2px 4px rgba(15, 23, 42, 0.07),
+        0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.kpi-icon-well {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    background: linear-gradient(145deg, #ffffff, #e8ecf2);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+        4px 4px 10px rgba(15, 23, 42, 0.09),
+        -3px -3px 8px rgba(255, 255, 255, 0.95),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.kpi-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--skeuo-ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+.skeuo-chart-well {
+    background: linear-gradient(180deg, #eceff5 0%, #f4f6fa 100%);
+    border: 1px solid #d8dee8;
+    border-radius: 16px;
+    padding: 1rem 1.1rem;
+    box-shadow:
+        inset 0 2px 6px rgba(15, 23, 42, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.chart-legend-pill {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f4f9 100%);
+    border: 1px solid rgba(203, 213, 225, 0.85);
+    border-radius: 12px;
+    padding: 0.5rem 0.75rem;
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+/* --- Reduced Motion --- */
+@media (prefers-reduced-motion: reduce) {
+    #layout-menu .menu-item .menu-link,
+    .form-control,
+    .form-select,
+    .btn {
+        transition: none !important;
+    }
+    .btn:active:not(:disabled) {
+        transform: none !important;
+    }
+}

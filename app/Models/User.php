@@ -24,7 +24,6 @@ class User extends Authenticatable
         'jenis_kelamin',
         'alamat',
         'tanggal_masuk',
-        'umur',
         'gaji',
         'status_pegawai',
         'google_id',
@@ -33,11 +32,14 @@ class User extends Authenticatable
         'password',
         'is_admin',
         'id_jabatan',
+        'office_setting_id',
         'provinsi',
-        'kota',
         'kabupaten',
         'kecamatan',
         'kelurahan',
+        'face_descriptor',
+        'face_photo',
+        'profile_photo',
     ];
 
     /**
@@ -75,6 +77,11 @@ class User extends Authenticatable
     public function jabatan()
     {
         return $this->belongsTo(Jabatan::class, 'id_jabatan');
+    }
+
+    public function officeSetting()
+    {
+        return $this->belongsTo(OfficeSetting::class, 'office_setting_id');
     }
     public function cuti()
     {

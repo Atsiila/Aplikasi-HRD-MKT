@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Jabatan;
+use App\Models\OfficeSetting;
 use App\Models\User;
+use App\Services\AttendanceBiometricService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -12,42 +14,31 @@ use Illuminate\Support\Facades\Http;
 
 class PegawaiController extends Controller
 {
+    public function __construct(private AttendanceBiometricService $biometric)
+    {
+    }
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $responseProvinsi = Http::get('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
-        $provinsis = $responseProvinsi->json(); // Mengubah response menjadi array
+        $provinsis = WilayahController::fetchCached('provinces');
 
         $pegawai = User::where('is_admin', 0)->get()->map(function ($pegawai) use ($provinsis) {
             $pegawai->umur = floor(Carbon::parse($pegawai->tanggal_lahir)->diffInYears(Carbon::now()));
 
-            // Mencari nama provinsi berdasarkan ID provinsi
             $provinsi = collect($provinsis)->firstWhere('id', (string) $pegawai->provinsi);
             $pegawai->nama_provinsi = $provinsi ? $provinsi['name'] : 'Provinsi tidak ditemukan';
 
-            // Mengambil data kota berdasarkan ID provinsi
-            $responseKota = Http::get("https://emsifa.github.io/api-wilayah-indonesia/api/regencies/{$pegawai->provinsi}.json");
-            $kotas = $responseKota->json(); // Mengubah response menjadi array
-
-            // Mencari nama kota berdasarkan ID kota pegawai
+            $kotas = $pegawai->provinsi ? WilayahController::fetchCached('regencies', (string) $pegawai->provinsi) : [];
             $kota = collect($kotas)->firstWhere('id', (string) $pegawai->kabupaten);
             $pegawai->nama_kota = $kota ? $kota['name'] : 'Kota tidak ditemukan';
 
-            // Mengambil data kecamatan berdasarkan ID kabupaten
-            $responseKecamatan = Http::get("https://emsifa.github.io/api-wilayah-indonesia/api/districts/{$pegawai->kabupaten}.json");
-            $kecamatans = $responseKecamatan->json(); // Mengubah response menjadi array
-
-            // Mencari nama kecamatan berdasarkan ID kecamatan pegawai
+            $kecamatans = $pegawai->kabupaten ? WilayahController::fetchCached('districts', (string) $pegawai->kabupaten) : [];
             $kecamatan = collect($kecamatans)->firstWhere('id', (string) $pegawai->kecamatan);
             $pegawai->nama_kecamatan = $kecamatan ? $kecamatan['name'] : 'Kecamatan tidak ditemukan';
 
-            // Mengambil data kecamatan berdasarkan ID kabupaten
-            $responseKelurahan = Http::get("https://emsifa.github.io/api-wilayah-indonesia/api/villages/{$pegawai->kecamatan}.json");
-            $kelurahans = $responseKelurahan->json(); // Mengubah response menjadi array
-
-            // Mencari nama kecamatan berdasarkan ID kecamatan pegawai
+            $kelurahans = $pegawai->kecamatan ? WilayahController::fetchCached('villages', (string) $pegawai->kecamatan) : [];
             $kelurahan = collect($kelurahans)->firstWhere('id', (string) $pegawai->kelurahan);
             $pegawai->nama_kelurahan = $kelurahan ? $kelurahan['name'] : 'Kelurahan tidak ditemukan';
 
@@ -72,7 +63,8 @@ class PegawaiController extends Controller
     {
         $pegawai = User::all();
         $jabatan = Jabatan::all();
-        return view('admin.pegawai.create', compact('pegawai', 'jabatan'));
+        $kantors = OfficeSetting::all();
+        return view('admin.pegawai.create', compact('pegawai', 'jabatan', 'kantors'));
     }
 
     /**
@@ -85,12 +77,14 @@ class PegawaiController extends Controller
             'tempat_lahir' => 'required|string|max:255',
             'tanggal_lahir' => 'required|date',
             'jenis_kelamin' => 'required|string',
-            'alamat' => 'required|string',
-            'email' => 'required|email|max:255',
+            'alamat' => 'nullable|string',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:6|confirmed',
             'tanggal_masuk' => 'nullable|date',
             'gaji' => 'nullable|numeric',
             'status_pegawai' => 'nullable|boolean',
             'id_jabatan' => 'required|exists:jabatans,id',
+            'office_setting_id' => 'nullable|exists:office_settings,id',
         ]);
 
         $pegawai = new User();
@@ -103,25 +97,20 @@ class PegawaiController extends Controller
         $pegawai->password = Hash::make($request->password);
         $pegawai->tanggal_masuk = $request->tanggal_masuk;
         $pegawai->gaji = $request->gaji;
-        $pegawai->status_pegawai = $request->status_pegawai;
+        $pegawai->status_pegawai = $request->status_pegawai ?? 1;
         $pegawai->id_jabatan = $request->id_jabatan;
+        $pegawai->office_setting_id = $request->office_setting_id;
 
         $pegawai->provinsi = $request->provinsi;
         $pegawai->kabupaten = $request->kabupaten;
         $pegawai->kecamatan = $request->kecamatan;
         $pegawai->kelurahan = $request->kelurahan;
 
+        $this->applyFaceData($request, $pegawai);
+
         $pegawai->save();
         return redirect()->route('pegawai.index')->with('success', 'pegawai berhasil ditambahkan!');
 
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show($id)
-    {
-        //
     }
 
     /**
@@ -131,7 +120,8 @@ class PegawaiController extends Controller
     {
         $pegawai = User::findOrFail($id);
         $jabatan = Jabatan::all();
-        return view('admin.pegawai.edit', compact('pegawai', 'jabatan'));
+        $kantors = OfficeSetting::all();
+        return view('admin.pegawai.edit', compact('pegawai', 'jabatan', 'kantors'));
     }
 
     /**
@@ -145,24 +135,27 @@ class PegawaiController extends Controller
             'tempat_lahir' => 'required|string|max:255',
             'tanggal_lahir' => 'required|date',
             'jenis_kelamin' => 'required|string',
-            'alamat' => 'required|string',
-            'email' => 'required|email|max:255',
+            'alamat' => 'nullable|string',
+            'email' => 'required|email|max:255|unique:users,email,' . $id,
             'tanggal_masuk' => 'required|date',
             'gaji' => 'nullable|numeric',
             'status_pegawai' => 'required|boolean',
             'id_jabatan' => 'required|exists:jabatans,id',
+            'office_setting_id' => 'nullable|exists:office_settings,id',
         ]);
 
         // Select only the fields you want to update, excluding 'umur'
         $data = $request->only([
             'nama_pegawai', 'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin',
             'alamat', 'email', 'tanggal_masuk', 'gaji', 'status_pegawai', 'id_jabatan',
-            'provinsi', 'kabupaten', 'kecamatan', 'kelurahan',
+            'office_setting_id', 'provinsi', 'kabupaten', 'kecamatan', 'kelurahan',
         ]);
 
         // Find the Pegawai record and update it
         $pegawai = User::findOrFail($id);
-        $pegawai->update($data);
+        $pegawai->fill($data);
+        $this->applyFaceData($request, $pegawai);
+        $pegawai->save();
 
         // Redirect back with a success message
         return redirect()->route('pegawai.index')->with('success', 'Pegawai berhasil diubah!');
@@ -186,5 +179,30 @@ class PegawaiController extends Controller
 
         return redirect()->route('pegawai.index')->with('danger', 'Anda tidak bisa menghapus diri sendiri!');
 
+    }
+
+    /**
+     * Apply optional 128-d face descriptor and base64 photo to a User model.
+     */
+    private function applyFaceData(Request $request, User $pegawai): void
+    {
+        if (!$request->filled('face_descriptor')) {
+            return;
+        }
+
+        $descriptor = json_decode($request->face_descriptor, true);
+        if (!is_array($descriptor) || count($descriptor) !== 128) {
+            return;
+        }
+
+        $pegawai->face_descriptor = json_encode(array_map('floatval', $descriptor));
+
+        if ($request->filled('face_photo_base64')) {
+            $prefix = 'face_' . ($pegawai->id ?? 'new_' . time());
+            $savedPath = $this->biometric->saveBase64Image($request->face_photo_base64, 'faces', $prefix);
+            if ($savedPath) {
+                $pegawai->face_photo = $savedPath;
+            }
+        }
     }
 }

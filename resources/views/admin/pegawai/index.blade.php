@@ -108,6 +108,7 @@
                             <th>Jabatan</th>
                             <th>Tanggal Lahir</th>
                             <th>Email</th>
+                            <th>Wajah</th>
                             <th>Status</th>
                             <th>Aksi</th>
                         </tr>
@@ -122,6 +123,13 @@
                                     {{ $data->tanggal_lahir ? \Carbon\Carbon::parse($data->tanggal_lahir)->translatedFormat('d F Y') : 'Tidak ada tanggal lahir' }}
                                 </td>
                                 <td>{{ $data->email }}</td>
+                                <td>
+                                    @if (!empty($data->face_descriptor))
+                                        <span class="badge bg-label-success">Terdaftar</span>
+                                    @else
+                                        <span class="badge bg-label-warning">Belum Ada</span>
+                                    @endif
+                                </td>
                                 <td>
                                     @if ($data->status_pegawai == 1)
                                         <span class="badge bg-label-info">— Pegawai Aktif —</span>

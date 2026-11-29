@@ -19,14 +19,6 @@ class RekrutmenController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        return view('admin.rekrutmen.create');
-    }
-
-    /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
@@ -51,22 +43,6 @@ class RekrutmenController extends Controller
         $rekrutmen->save();
 
         return redirect()->route('rekrutmen.index')->with('success', 'Rekrutmen berhasil diajukan.');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit($id)
-    {
-        //
     }
 
     /**

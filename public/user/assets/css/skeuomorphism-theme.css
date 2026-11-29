@@ -1,0 +1,436 @@
+/* ==========================================================================
+   Neo-Skeuomorphism User Portal Theme
+   Matches Admin theme: #eef2f7 canvas, porcelain cards, recessed input wells
+   ========================================================================== */
+
+:root {
+    --u-canvas: #eef2f7;
+    --u-surface-top: #ffffff;
+    --u-surface-bottom: #f6f8fb;
+    --u-well-bg: #eef1f6;
+    --u-well-border: #d4dbe6;
+    --u-ink: #14181f;
+    --u-muted: #475569;
+    --u-accent-top: #3b82f6;
+    --u-accent-bottom: #1d4ed8;
+}
+
+body.g-sidenav-show {
+    font-family: 'Plus Jakarta Sans', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 18% 0%, #f6f8fc 0%, var(--u-canvas) 65%) !important;
+    color: var(--u-ink);
+}
+
+.main-content {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 1.5rem;
+}
+
+/* --- Dark Anodized Slim Docked Sidebar --- */
+#sidenav-main.sidenav {
+    background: linear-gradient(180deg, #1f242d 0%, #14171d 100%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow: 6px 0 28px rgba(15, 23, 42, 0.22), inset -1px 0 0 rgba(255, 255, 255, 0.05) !important;
+    border-radius: 0 20px 20px 0 !important;
+    overflow-x: hidden !important;
+}
+
+#sidenav-main .navbar-nav {
+    width: 100%;
+    padding: 0 10px;
+}
+
+#sidenav-main .nav-item {
+    width: 100%;
+}
+
+#sidenav-main .nav-item .nav-link {
+    width: 100% !important;
+    margin: 2px 0 !important;
+    padding: 0.55rem 0.75rem !important;
+    border-radius: 12px !important;
+    color: #cbd5e1 !important;
+    box-sizing: border-box;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+#sidenav-main .nav-item.active > .nav-link {
+    background: linear-gradient(180deg, #2d3442 0%, #202530 100%) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 4px 10px rgba(0, 0, 0, 0.38),
+        0 0 0 1px rgba(96, 165, 250, 0.28) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+#sidenav-main .nav-item:not(.active) > .nav-link:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+}
+
+/* --- Neumorphic Top Navbar --- */
+#navbarBlur.navbar-main {
+    background: linear-gradient(180deg, #ffffff 0%, #f3f6fa 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border-radius: 16px !important;
+    margin-top: 1rem;
+    box-shadow:
+        0 8px 20px -6px rgba(15, 23, 42, 0.08),
+        0 2px 4px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 #ffffff !important;
+}
+
+/* --- Raised Porcelain Cards & Hover Physics --- */
+.card {
+    background: linear-gradient(180deg, var(--u-surface-top) 0%, var(--u-surface-bottom) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border-radius: 18px !important;
+    box-shadow:
+        0 12px 28px -8px rgba(15, 23, 42, 0.09),
+        0 3px 8px -2px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 #ffffff !important;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 18px 34px -10px rgba(15, 23, 42, 0.13),
+        0 6px 12px -4px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 #ffffff !important;
+}
+
+.tilt-card {
+    transform-style: preserve-3d;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.card-header {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+}
+
+/* --- Recessed Inputs & Selects --- */
+.form-control,
+.form-select {
+    background-color: var(--u-well-bg) !important;
+    border: 1px solid var(--u-well-border) !important;
+    border-radius: 12px !important;
+    color: var(--u-ink) !important;
+    box-shadow:
+        inset 0 2px 4px rgba(15, 23, 42, 0.07),
+        0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #ffffff !important;
+    border-color: #3b82f6 !important;
+    box-shadow:
+        inset 0 1px 2px rgba(15, 23, 42, 0.05),
+        0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+}
+
+/* --- Tactile Beveled Buttons --- */
+.btn {
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(180deg, var(--u-accent-top) 0%, var(--u-accent-bottom) 100%) !important;
+    border: 1px solid #1e40af !important;
+    color: #ffffff !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 4px 10px rgba(37, 99, 235, 0.25) !important;
+}
+
+.btn-secondary,
+.btn-outline-secondary,
+.btn-outline-primary {
+    background: linear-gradient(180deg, #ffffff 0%, #eceff4 100%) !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #1e293b !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 3px 6px rgba(15, 23, 42, 0.08) !important;
+}
+
+.btn-warning {
+    background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%) !important;
+    border: 1px solid #d97706 !important;
+    color: #1e293b !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 10px rgba(245, 158, 11, 0.25) !important;
+}
+
+.btn-outline-danger {
+    background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%) !important;
+    border: 1px solid #fca5a5 !important;
+    color: #b91c1c !important;
+    box-shadow: inset 0 1px 0 #ffffff, 0 2px 5px rgba(220, 38, 38, 0.1) !important;
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.985);
+    box-shadow:
+        inset 0 2px 5px rgba(15, 23, 42, 0.24),
+        0 1px 2px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* --- Tables & KPI Wells --- */
+.table {
+    font-variant-numeric: tabular-nums;
+}
+
+.table thead th {
+    background: linear-gradient(180deg, #f3f5f8 0%, #e9edf3 100%) !important;
+    border-top: 1px solid #dfe5ee !important;
+    border-bottom: 1px solid #d5dce6 !important;
+    color: #475569 !important;
+    font-weight: 700 !important;
+}
+
+.table tbody tr td {
+    color: #1e293b !important;
+    font-weight: 500;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+    vertical-align: middle;
+}
+
+.u-pill-well {
+    background-color: var(--u-well-bg);
+    border: 1px solid var(--u-well-border);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #334155;
+    box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.07), 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.u-kpi-well {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    background: linear-gradient(145deg, #ffffff, #e8ecf2);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+        4px 4px 10px rgba(15, 23, 42, 0.08),
+        -3px -3px 8px rgba(255, 255, 255, 0.95),
+        inset 0 1px 0 #ffffff;
+}
+
+.modal-content {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25), inset 0 1px 0 #ffffff !important;
+}
+
+.modal.fade .modal-dialog {
+    transform: scale(0.96) translateY(10px);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.modal.show .modal-dialog {
+    transform: scale(1) translateY(0);
+}
+
+/* --- Staggered Entrance Animations (GPU-accelerated) --- */
+@keyframes skeuoFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.main-content .row > [class*="col-"],
+.main-content tbody tr {
+    animation: skeuoFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.main-content .row > [class*="col-"]:nth-child(2),
+.main-content tbody tr:nth-child(2) { animation-delay: 0.05s; }
+.main-content .row > [class*="col-"]:nth-child(3),
+.main-content tbody tr:nth-child(3) { animation-delay: 0.1s; }
+.main-content .row > [class*="col-"]:nth-child(4),
+.main-content tbody tr:nth-child(4) { animation-delay: 0.15s; }
+.main-content tbody tr:nth-child(5) { animation-delay: 0.2s; }
+.main-content tbody tr:nth-child(n+6) { animation-delay: 0.24s; }
+
+/* --- Table Row Hover --- */
+.table tbody tr {
+    transition: background-color 0.15s ease;
+}
+.table tbody tr:hover {
+    background-color: rgba(59, 130, 246, 0.05) !important;
+}
+
+/* --- Skeleton Shimmer Loading --- */
+@keyframes skeuoShimmerMove {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.skeuo-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: #e2e7f0;
+    border-radius: 10px;
+}
+
+.skeuo-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+    animation: skeuoShimmerMove 1.35s infinite;
+    will-change: transform;
+}
+
+/* --- Mobile Bottom Navigation Bar --- */
+.user-bottom-nav {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: max(0.65rem, env(safe-area-inset-bottom));
+    z-index: 1030;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.25rem;
+    padding: 0.45rem;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 244, 249, 0.96) 100%);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+        0 14px 30px -8px rgba(15, 23, 42, 0.22),
+        0 4px 10px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 #ffffff;
+}
+
+.user-bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0.3rem 0.2rem;
+    border-radius: 14px;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 0.68rem;
+    font-weight: 600;
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.user-bottom-nav-item i {
+    font-size: 1.25rem;
+    line-height: 1.1;
+    margin-bottom: 2px;
+}
+
+.user-bottom-nav-item.is-active {
+    background: linear-gradient(180deg, var(--u-accent-top) 0%, var(--u-accent-bottom) 100%);
+    color: #ffffff;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 4px 10px rgba(37, 99, 235, 0.3);
+}
+
+.user-bottom-nav-item:active {
+    transform: scale(0.95);
+}
+
+/* --- Desktop & Tablet (>= 768px): Slim Docked Sidebar (215px) --- */
+@media (min-width: 768px) {
+    #sidenav-main {
+        transform: translateX(0) !important;
+        width: 215px !important;
+        max-width: 215px !important;
+        margin: 0 !important;
+    }
+
+    .main-content {
+        margin-left: 215px !important;
+    }
+}
+
+/* --- Mobile-First Responsive Overrides (< 768px) --- */
+@media (max-width: 767.98px) {
+    #sidenav-main {
+        display: none !important;
+    }
+
+    .main-content {
+        margin-left: 0 !important;
+        padding-bottom: 5.5rem !important;
+    }
+
+    #navbarBlur.navbar-main {
+        margin: 0.65rem 0.75rem 0 !important;
+        padding: 0.35rem 0.5rem !important;
+        border-radius: 14px !important;
+    }
+
+    .container-fluid.py-4 {
+        padding-top: 1rem !important;
+        padding-bottom: 1rem !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+
+    .btn:not(.btn-sm),
+    .form-control,
+    .form-select {
+        min-height: 44px;
+    }
+
+    .card {
+        border-radius: 16px !important;
+    }
+}
+
+/* --- Touch Devices: Disable Hover 3D Tilt & Hover Lift --- */
+@media (hover: none) {
+    .card:hover,
+    .tilt-card:hover {
+        transform: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #sidenav-main .nav-item .nav-link,
+    .card,
+    .tilt-card,
+    .btn,
+    .modal.fade .modal-dialog {
+        transition: none !important;
+        animation: none !important;
+    }
+    .main-content .row > [class*="col-"],
+    .main-content tbody tr {
+        animation: none !important;
+    }
+    .skeuo-skeleton::after {
+        animation: none !important;
+    }
+    .card:hover,
+    .btn:active:not(:disabled) {
+        transform: none !important;
+    }
+}

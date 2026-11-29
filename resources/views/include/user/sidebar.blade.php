@@ -1,43 +1,11 @@
-<style>
-    .sidenav {
-        background-color: #1e1e2f;
-        color: #ffffff;
-    }
-
-    .nav-item.active .nav-link {
-        background-color: #2a2a3c;
-        color: #5e72e4;
-        font-weight: bold;
-    }
-
-    .nav-item .nav-link {
-        position: relative;
-        transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
-        color: #ffffff;
-    }
-
-    .nav-link:hover {
-        background-color: #2a2a3c;
-        color: #5e72e4;
-    }
-
-    .nav-link:hover .icon {
-        color: #5e72e4;
-    }
-
-    .horizontal.dark {
-        border-color: #444;
-    }
-</style>
-
-<aside class="sidenav navbar navbar-vertical navbar-expand-xs border-0 border-radius-xl my-3 fixed-start ms-4"
+<aside class="sidenav navbar navbar-vertical navbar-expand-xs border-0 fixed-start"
     id="sidenav-main">
     <div class="sidenav-header">
         <i class="fas fa-times p-3 cursor-pointer text-secondary opacity-5 position-absolute end-0 top-0 d-none d-xl-none"
             aria-hidden="true" id="iconSidenav"></i>
             <a class="navbar-brand m-0" href="{{ url('user/dashboard') }}" target="_blank" rel="noopener noreferrer" title="Go to HRD Dashboard">
                 <i class="bx bx-buildings fs-3 text-light"></i>
-                <span class="ms-1 font-weight-bold text-white">aplikasi-hrd</span>
+                <span class="ms-1 font-weight-bold text-white">Aplikasi-HRD-MKT</span>
             </a>
             
     </div>
@@ -109,3 +77,27 @@
         @csrf
     </form>
 </aside>
+
+<!-- Mobile Bottom Navigation Bar -->
+<nav class="user-bottom-nav d-md-none" aria-label="Navigasi Mobile">
+    <a href="{{ url('user/dashboard') }}" class="user-bottom-nav-item {{ request()->is('user/dashboard') ? 'is-active' : '' }}">
+        <i class="bx bx-home-alt-2"></i>
+        <span>Home</span>
+    </a>
+    <a href="{{ url('user/absensi') }}" class="user-bottom-nav-item {{ request()->is('user/absensi*') ? 'is-active' : '' }}">
+        <i class="bx bx-face"></i>
+        <span>Absensi</span>
+    </a>
+    <a href="{{ url('user/penggajian') }}" class="user-bottom-nav-item {{ request()->is('user/penggajian*') ? 'is-active' : '' }}">
+        <i class="bx bx-wallet"></i>
+        <span>Gaji</span>
+    </a>
+    <a href="{{ url('user/cuti') }}" class="user-bottom-nav-item {{ request()->is('user/cuti*') ? 'is-active' : '' }}">
+        <i class="bx bx-calendar-minus"></i>
+        <span>Cuti</span>
+    </a>
+    <a href="{{ url('user/profile') }}" class="user-bottom-nav-item {{ request()->is('user/profile*') ? 'is-active' : '' }}">
+        <i class="bx bx-user"></i>
+        <span>Profile</span>
+    </a>
+</nav>

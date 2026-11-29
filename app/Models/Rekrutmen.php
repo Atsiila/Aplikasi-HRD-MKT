@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Rekrutmen extends Model
 {
-    protected $fillable = ['id', 'nama', 'tanggal_lamaran', 'cv'];
-    public $timestamp = true;
+    protected $fillable = ['nama', 'tanggal_lamaran', 'cv', 'status_rekrutmen'];
+    public $timestamps = true;
     use HasFactory;
 
     public function deleteCV()

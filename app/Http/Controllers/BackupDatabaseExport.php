@@ -6,6 +6,6 @@ class BackupDatabaseExport extends Controller
 {
     public function export()
     {
-        dd('BERHASIL EXPORT DATABASE');
+        return redirect()->route('home')->with('error', 'Fitur backup database belum tersedia.');
     }
 }

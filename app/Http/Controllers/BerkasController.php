@@ -21,14 +21,6 @@ class BerkasController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
@@ -74,48 +66,20 @@ class BerkasController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
      * Remove the specified resource from storage.
      */
     public function destroy($id)
     {
         $berkas = Berkas::findOrFail($id);
-        if ($berkas->cv && Storage::disk('public')->exists($berkas->cv)) {
-            Storage::disk('public')->delete($berkas->cv);
+
+        foreach (['file_cv', 'file_kk', 'file_ktp', 'file_akte'] as $column) {
+            if ($berkas->$column && Storage::disk('public')->exists($berkas->$column)) {
+                Storage::disk('public')->delete($berkas->$column);
+            }
         }
-        if ($berkas->kk && Storage::disk('public')->exists($berkas->kk)) {
-            Storage::disk('public')->delete($berkas->kk);
-        }
-        if ($berkas->ktp && Storage::disk('public')->exists($berkas->ktp)) {
-            Storage::disk('public')->delete($berkas->ktp);
-        }
-        if ($berkas->akte && Storage::disk('public')->exists($berkas->akte)) {
-            Storage::disk('public')->delete($berkas->akte);
-        }
+
         $berkas->delete();
-        return redirect()->route('rekrutmen.index')->with('success', 'Rekrutmen berhasil dihapus.');
+
+        return redirect()->route('berkas.index')->with('success', 'Berkas berhasil dihapus.');
     }
 }

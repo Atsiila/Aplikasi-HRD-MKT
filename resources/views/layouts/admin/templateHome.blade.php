@@ -7,7 +7,7 @@
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-    <title>Aplikasi HRD</title>
+    <title>Aplikasi-HRD-MKT</title>
 
     <meta name="description" content="" />
 
@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-        href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
         rel="stylesheet" />
 
     <!-- Icons. Uncomment required icon fonts -->
@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="{{ asset('admin/assets/vendor/css/theme-default.css') }}"
         class="template-customizer-theme-css" />
     <link rel="stylesheet" href="{{ asset('admin/assets/css/demo.css') }}" />
+    <link rel="stylesheet" href="{{ asset('admin/assets/css/skeuomorphism-theme.css') }}" />
 
     <!-- Vendors CSS -->
     <link rel="stylesheet" href="{{ asset('admin/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
@@ -87,114 +88,224 @@
                     <!-- Content -->
 
                     <div class="container-xxl flex-grow-1 container-p-y">
-                        <div class="row">
-                            <div class="col-lg-10 mb-4 order-0">
-                                <div class="card">
-                                    <div class="d-flex align-items-end row">
-                                        <div class="col-sm-7">
-                                            <div class="card-body">
-                                                <h5 class="card-title text-primary">Welcome Back
-                                                    <b>{{ Auth::user()->nama_pegawai }}</b> 🎉
-                                                </h5>
-                                                <p class="mb-4">
-                                                    Ini Adalah Halaman Utama <span class="fw-bold">Aplikasi HRD.</span>
-                                                    <br>
-                                                    Silahkan Cek Menu disidebar Untuk Melihat Informasi Yang Tersedia.
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div
-                                            class="col-sm-5
-                                                        text-center text-sm-left">
-                                            <div class="card-body pb-0 px-0 px-md-4">
-                                                <img src="assets/img/illustrations/man-with-laptop-light.png"
-                                                    height="140" alt="View Badge User"
-                                                    data-app-dark-img="illustrations/man-with-laptop-dark.png"
-                                                    data-app-light-img="illustrations/man-with-laptop-light.png" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-2 col-md-12 col-6">
-                                <div class="card">
+                        <!-- Welcome Banner Card -->
+                        <div class="card mb-4">
+                            <div class="row align-items-center g-0">
+                                <div class="col-md-8">
                                     <div class="card-body">
-                                        <div class="card-title d-flex align-items-start justify-content-between">
-                                            <div class="avatar flex-shrink-0">
-                                                <small class="text-warning fw-semibold">
-                                                    <i class="bx bxs-user-circle" style="font-size: 50px"></i>
-                                                </small>
-                                            </div>
+                                        <div class="d-inline-flex align-items-center gap-2 skeuo-pill-well mb-3">
+                                            <i class="bx bx-calendar text-primary"></i>
+                                            <span>{{ \Carbon\Carbon::now('Asia/Jakarta')->translatedFormat('l, d F Y') }}</span>
                                         </div>
-                                        <span>Pegawai</span>
-                                        <div class="row">
-                                            <div class="col">
-                                                <h3 class="card-title text-nowrap">
-                                                    1
-                                                </h3>
-                                            </div>
-                                            <div class="col"><a href="http://127.0.0.1:8000/admin/pegawai"
-                                                    class="btn btn-primary btn-sm">Lihat</a></div>
+                                        <h4 class="fw-bold mb-2" style="color: #14181f; letter-spacing: -0.02em;">
+                                            Selamat Datang Kembali, {{ Auth::user()->nama_pegawai ?? 'Admin' }}
+                                        </h4>
+                                        <p class="text-muted mb-4" style="max-width: 560px; line-height: 1.55;">
+                                            Pantau kehadiran pegawai, pengajuan cuti, izin sakit, dan ringkasan operasional HRD secara langsung dari satu panel.
+                                        </p>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <a href="{{ route('pegawai.index') }}" class="btn btn-primary cursor-pointer">
+                                                <i class="bx bx-user me-1"></i> Data Pegawai
+                                            </a>
+                                            <a href="{{ route('absensi.index') }}" class="btn btn-outline-secondary cursor-pointer">
+                                                <i class="bx bx-time-five me-1"></i> Rekap Absensi
+                                            </a>
                                         </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-center d-none d-md-block">
+                                    <div class="card-body pb-0">
+                                        <img src="{{ asset('admin/assets/img/illustrations/man-with-laptop-light.png') }}"
+                                            height="155" alt="Ilustrasi Admin HRD"
+                                            data-app-dark-img="illustrations/man-with-laptop-dark.png"
+                                            data-app-light-img="illustrations/man-with-laptop-light.png" />
                                     </div>
                                 </div>
                             </div>
-                            {{-- <div class="col-lg-4 col-md-2 order-1">
-                                <div class="row">
-                                    <div class="col-lg-6 col-md-12 col-6 mb-4">
-                                        <div class="card">
-                                            <div class="card-body">
-                                                <div
-                                                    class="card-title d-flex align-items-start justify-content-between">
-                                                    <div class="avatar flex-shrink-0">
-                                                        <small class="text-warning fw-semibold">
-                                                            <i class='bx bxs-user-circle' style="font-size: 50px"></i>
-                                                        </small>
-                                                    </div>
-                                                </div>
-                                                <span>Pegawai</span>
-                                                <div class="row pt-2">
-                                                    <div class="col">
-                                                        <h3 class="card-title text-nowrap">
-                                                            {{ $totalPegawai }}
-                                                        </h3>
-                                                    </div>
-                                                    <div class="col"><a href="{{ route('pegawai.index') }}"
-                                                            class="btn btn-primary btn-sm">Lihat</a></div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div> --}}
                         </div>
 
-                        {{-- DIBAWAH INI ADALAH UNTUK BAHAN SELANJUTNYA --}}
+                        <!-- 4-Column KPI / Stat Cards -->
+                        <div class="row g-4 mb-4">
+                            <div class="col-sm-6 col-xl-3">
+                                <div class="card h-100">
+                                    <div class="card-body d-flex flex-column justify-content-between">
+                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                            <span class="kpi-icon-well text-primary">
+                                                <i class="bx bx-group"></i>
+                                            </span>
+                                            <span class="badge bg-label-primary">Aktif</span>
+                                        </div>
+                                        <div>
+                                            <div class="text-muted small fw-semibold mb-1">Total Pegawai</div>
+                                            <div class="kpi-value mb-2">{{ $totalPegawai }}</div>
+                                        </div>
+                                        <a href="{{ route('pegawai.index') }}" class="small fw-semibold text-primary text-decoration-none">
+                                            Lihat Detail <i class="bx bx-right-arrow-alt align-middle"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
 
-                        {{-- CART --}}
-                        <div class="row">
-                            <div class="col">
-                                <div class="card">
-                                    <div class="card-body">
-                                        <canvas id="myChart1"></canvas>
+                            <div class="col-sm-6 col-xl-3">
+                                <div class="card h-100">
+                                    <div class="card-body d-flex flex-column justify-content-between">
+                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                            <span class="kpi-icon-well text-success">
+                                                <i class="bx bx-user-check"></i>
+                                            </span>
+                                            <span class="badge bg-label-success">Hari Ini</span>
+                                        </div>
+                                        <div>
+                                            <div class="text-muted small fw-semibold mb-1">Hadir Hari Ini</div>
+                                            <div class="kpi-value mb-2">{{ $hadirHariIni }}</div>
+                                        </div>
+                                        <a href="{{ route('absensi.index') }}" class="small fw-semibold text-success text-decoration-none">
+                                            Lihat Absensi <i class="bx bx-right-arrow-alt align-middle"></i>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col">
-                                <div class="card">
-                                    <div class="card-body">
-                                        <canvas id="myChart2"></canvas>
+
+                            <div class="col-sm-6 col-xl-3">
+                                <div class="card h-100">
+                                    <div class="card-body d-flex flex-column justify-content-between">
+                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                            <span class="kpi-icon-well text-warning">
+                                                <i class="bx bx-calendar-exclamation"></i>
+                                            </span>
+                                            <span class="badge bg-label-warning">Menunggu</span>
+                                        </div>
+                                        <div>
+                                            <div class="text-muted small fw-semibold mb-1">Pengajuan Cuti Pending</div>
+                                            <div class="kpi-value mb-2">{{ $cutiPending }}</div>
+                                        </div>
+                                        <a href="{{ route('cuti.menu') }}" class="small fw-semibold text-warning text-decoration-none">
+                                            Tinjau Cuti <i class="bx bx-right-arrow-alt align-middle"></i>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
-                            
+
+                            <div class="col-sm-6 col-xl-3">
+                                <div class="card h-100">
+                                    <div class="card-body d-flex flex-column justify-content-between">
+                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                            <span class="kpi-icon-well text-danger">
+                                                <i class="bx bx-plus-medical"></i>
+                                            </span>
+                                            <span class="badge bg-label-danger">Hari Ini</span>
+                                        </div>
+                                        <div>
+                                            <div class="text-muted small fw-semibold mb-1">Izin / Sakit</div>
+                                            <div class="kpi-value mb-2">{{ $izinSakitHariIni }}</div>
+                                        </div>
+                                        <a href="{{ route('izin.sakit') }}" class="small fw-semibold text-danger text-decoration-none">
+                                            Lihat Surat Sakit <i class="bx bx-right-arrow-alt align-middle"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="col">
-                            <div class="card">
-                                <div class="card-body">
-                                    <canvas id="myChart1"></canvas>
+
+                        <!-- Chart Cards -->
+                        @php
+                            $totalStatusAbsensi = $absensiHadir + $absensiPulang + $absensiSakit;
+                            $pctHadir = $totalStatusAbsensi > 0 ? round(($absensiHadir / $totalStatusAbsensi) * 100, 1) : 0;
+                            $pctPulang = $totalStatusAbsensi > 0 ? round(($absensiPulang / $totalStatusAbsensi) * 100, 1) : 0;
+                            $pctSakit = $totalStatusAbsensi > 0 ? round(($absensiSakit / $totalStatusAbsensi) * 100, 1) : 0;
+
+                            $yearlyValues = array_values($absensiPerTahun->toArray());
+                            $yearlyCount = count($yearlyValues);
+                            $growthText = null;
+                            $growthPositive = true;
+                            if ($yearlyCount >= 2 && $yearlyValues[$yearlyCount - 2] > 0) {
+                                $prev = $yearlyValues[$yearlyCount - 2];
+                                $curr = $yearlyValues[$yearlyCount - 1];
+                                $diffPct = round((($curr - $prev) / $prev) * 100, 1);
+                                $growthPositive = $diffPct >= 0;
+                                $growthText = ($diffPct >= 0 ? '+' : '') . $diffPct . '% YoY';
+                            }
+                        @endphp
+                        <div class="row g-4">
+                            <div class="col-lg-6">
+                                <div class="card h-100">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5 class="mb-0 fw-bold">Statistik Status Absensi</h5>
+                                            <small class="text-muted">Proporsi keseluruhan catatan hadir, pulang, dan sakit</small>
+                                        </div>
+                                        <span class="badge bg-label-info">Keseluruhan</span>
+                                    </div>
+                                    <div class="card-body d-flex flex-column justify-content-between gap-3">
+                                        <div class="skeuo-chart-well position-relative d-flex align-items-center justify-content-center" style="height: 230px;">
+                                            <canvas id="myChart1"></canvas>
+                                            <div class="position-absolute text-center" style="pointer-events: none;">
+                                                <div class="text-muted small fw-semibold" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em;">Total</div>
+                                                <div class="fw-bold" style="font-size: 1.65rem; color: #14181f; line-height: 1.1; font-variant-numeric: tabular-nums;">
+                                                    {{ $totalStatusAbsensi }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-2">
+                                            <div class="col-4">
+                                                <div class="chart-legend-pill text-center">
+                                                    <div class="d-flex align-items-center justify-content-center gap-1 small text-muted fw-semibold">
+                                                        <span class="rounded-circle d-inline-block" style="width: 8px; height: 8px; background: #10b981;"></span>
+                                                        Hadir
+                                                    </div>
+                                                    <div class="fw-bold text-dark" style="font-variant-numeric: tabular-nums;">
+                                                        {{ $absensiHadir }} <small class="text-muted fw-normal">({{ $pctHadir }}%)</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="chart-legend-pill text-center">
+                                                    <div class="d-flex align-items-center justify-content-center gap-1 small text-muted fw-semibold">
+                                                        <span class="rounded-circle d-inline-block" style="width: 8px; height: 8px; background: #f59e0b;"></span>
+                                                        Pulang
+                                                    </div>
+                                                    <div class="fw-bold text-dark" style="font-variant-numeric: tabular-nums;">
+                                                        {{ $absensiPulang }} <small class="text-muted fw-normal">({{ $pctPulang }}%)</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="chart-legend-pill text-center">
+                                                    <div class="d-flex align-items-center justify-content-center gap-1 small text-muted fw-semibold">
+                                                        <span class="rounded-circle d-inline-block" style="width: 8px; height: 8px; background: #ef4444;"></span>
+                                                        Sakit
+                                                    </div>
+                                                    <div class="fw-bold text-dark" style="font-variant-numeric: tabular-nums;">
+                                                        {{ $absensiSakit }} <small class="text-muted fw-normal">({{ $pctSakit }}%)</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-6">
+                                <div class="card h-100">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5 class="mb-0 fw-bold">Tren Absensi per Tahun</h5>
+                                            <small class="text-muted">Perbandingan total catatan kehadiran tahunan</small>
+                                        </div>
+                                        @if ($growthText)
+                                            <span class="badge {{ $growthPositive ? 'bg-label-success' : 'bg-label-danger' }}">
+                                                {{ $growthText }}
+                                            </span>
+                                        @else
+                                            <span class="badge bg-label-primary">Tahunan</span>
+                                        @endif
+                                    </div>
+                                    <div class="card-body d-flex flex-column justify-content-between">
+                                        <div class="skeuo-chart-well" style="height: 300px;">
+                                            <canvas id="myChart2"></canvas>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -262,79 +373,98 @@
     </script>
 
 
-    {{-- JS CART --}}
+    {{-- JS CHART --}}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const customTooltip = {
+            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+            titleColor: '#f8fafc',
+            bodyColor: '#e2e8f0',
+            borderColor: 'rgba(255, 255, 255, 0.14)',
+            borderWidth: 1,
+            cornerRadius: 10,
+            padding: 12,
+            displayColors: true,
+            boxPadding: 5,
+            titleFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13, weight: '700' },
+            bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '500' }
+        };
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script>
-    const ctx1 = document.getElementById('myChart1').getContext('2d');
-    new Chart(ctx1, {
-        type: 'bar',
-        data: {
-            labels: ['Hadir', 'Pulang', 'Sakit'],
-            datasets: [{
-                label: 'Jumlah Absensi',
-                data: [{{ $absensiHadir }}, {{ $absensiPulang }}, {{ $absensiSakit }}],
-                backgroundColor: ['#4CAF50', '#FF9800', '#F44336'],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            scales: {
-                y: {
-                    beginAtZero: true
+        const ctx1 = document.getElementById('myChart1').getContext('2d');
+        new Chart(ctx1, {
+            type: 'doughnut',
+            data: {
+                labels: ['Hadir', 'Pulang', 'Sakit'],
+                datasets: [{
+                    label: 'Jumlah Absensi',
+                    data: [{{ $absensiHadir }}, {{ $absensiPulang }}, {{ $absensiSakit }}],
+                    backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                    borderColor: '#f4f6fa',
+                    borderWidth: 3,
+                    borderRadius: 6,
+                    spacing: 3,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '72%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: customTooltip
                 }
             }
-        }
-    });
-</script>
-<script>
-    // Data absensi per tahun (contoh Laravel data)
-    const ctx2 = document.getElementById('myChart2').getContext('2d');
-new Chart(ctx2, {
-    type: 'bar',
-    data: {
-        labels: {!! json_encode(array_keys($absensiPerTahun->toArray())) !!}, // Tahun sebagai label
-        datasets: [{
-            label: 'Jumlah Absensi per Tahun',
-            data: {!! json_encode(array_values($absensiPerTahun->toArray())) !!}, // Jumlah absensi sebagai data
-            backgroundColor: '#42A5F5', // Warna grafik
-            borderWidth: 1
-        }]
-    },
-    options: {
-        scales: {
-            y: {
-                beginAtZero: true
-            }
-        }
-    }
-});
+        });
 
-</script>
-<script>
-    const ctx = document.getElementById('absensiChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ['Hadir', 'Pulang', 'Sakit'],
-            datasets: [{
-                label: 'Jumlah Absensi',
-                data: [{{ $absensiHadir }}, {{ $absensiPulang }}, {{ $absensiSakit }}],
-                backgroundColor: ['#4CAF50', '#FF9800', '#F44336'],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            scales: {
-                y: {
-                    beginAtZero: true
+        const ctx2 = document.getElementById('myChart2').getContext('2d');
+        const areaGradient = ctx2.createLinearGradient(0, 0, 0, 260);
+        areaGradient.addColorStop(0, 'rgba(37, 99, 235, 0.32)');
+        areaGradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+
+        new Chart(ctx2, {
+            type: 'line',
+            data: {
+                labels: {!! json_encode(array_keys($absensiPerTahun->toArray())) !!},
+                datasets: [{
+                    label: 'Total Absensi',
+                    data: {!! json_encode(array_values($absensiPerTahun->toArray())) !!},
+                    borderColor: '#2563eb',
+                    backgroundColor: areaGradient,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: '#2563eb',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 3,
+                    pointHoverBackgroundColor: '#1d4ed8',
+                    pointHoverBorderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: customTooltip
+                },
+                scales: {
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: '#475569', font: { weight: '600' } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: 'rgba(15, 23, 42, 0.06)' },
+                        ticks: { precision: 0, color: '#64748b' }
+                    }
                 }
             }
-        }
-    });
-</script>
+        });
+    </script>
 </body>
 
 </html>

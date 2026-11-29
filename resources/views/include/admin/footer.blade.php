@@ -2,7 +2,7 @@
     <div class="container-xxl d-flex flex-wrap justify-content-between align-items-center">
         <div class="mb-2 mb-md-0">
             &copy; <script>document.write(new Date().getFullYear());</script> 
-            <span class="text-warning">PKL Assalaam Bandung</span>. All rights reserved.
+            <span class="text-warning">Aplikasi-HRD-MKT</span>. All rights reserved.
         </div>
         <div>
             <a href="#" class="text-light me-3"><i class="fab fa-facebook-f"></i></a>

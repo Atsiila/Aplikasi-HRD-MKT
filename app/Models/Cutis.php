@@ -13,10 +13,12 @@ class Cutis extends Model
         'id_user',
         'tanggal_mulai',
         'tanggal_selesai',
+        'kategori_cuti',
         'alasan',
+        'status_cuti',
     ];
 
-    public $timestamp = true;
+    public $timestamps = true;
 
     public function pegawai()
     {

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 class ProfileController extends Controller
 {
+    
     public function show(Request $request)
     {
         $user = Auth::user();

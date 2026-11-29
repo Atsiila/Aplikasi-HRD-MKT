@@ -3,13 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Absensi;
+use App\Models\ActivityLog;
+use App\Models\OfficeSetting;
 use App\Models\User;
+use App\Services\AttendanceBiometricService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class WelcomeController extends Controller
 {
+    public function __construct(private AttendanceBiometricService $biometric)
+    {
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -23,8 +30,9 @@ class WelcomeController extends Controller
         $izinSakitCount = $izinSakit->count();
 
         $pegawai = User::all();
+        $officeSetting = Auth::user()->officeSetting ?? OfficeSetting::first();
 
-        return view('user.absensi.index', compact('absensi', 'pegawai', 'izinSakit', 'izinSakitCount'));
+        return view('user.absensi.index', compact('absensi', 'pegawai', 'izinSakit', 'izinSakitCount', 'officeSetting'));
 
     }
 
@@ -32,112 +40,194 @@ class WelcomeController extends Controller
      * Show the form for creating a new resource.
      */
 
-    public function create()
+    /**
+     * Register or update the authenticated user's face descriptor and reference photo.
+     */
+    public function registerFace(Request $request)
     {
-        $absensi = Absensi::where('id_user', Auth::id())->get();
-        $pegawai = User::all();
-        return view('user.absensi.index', compact('pegawai', 'absensi')); //update
+        $request->validate([
+            'face_descriptor' => 'required|string',
+            'photo_base64' => 'nullable|string',
+        ]);
+
+        $descriptor = json_decode($request->face_descriptor, true);
+        if (!is_array($descriptor) || count($descriptor) !== 128) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data deskriptor wajah tidak valid. Pastikan wajah terlihat jelas di kamera.',
+            ], 422);
+        }
+
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $user->face_descriptor = json_encode(array_map('floatval', $descriptor));
+
+        if ($request->filled('photo_base64')) {
+            $savedPath = $this->biometric->saveBase64Image($request->photo_base64, 'faces', 'face_' . $user->id);
+            if ($savedPath) {
+                $user->face_photo = $savedPath;
+            }
+        }
+
+        $user->save();
+
+        ActivityLog::record(
+            'face_register',
+            "{$user->nama_pegawai} mendaftarkan / memperbarui foto wajah absensi",
+            null,
+            $user->id
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Wajah berhasil didaftarkan! Anda sekarang dapat melakukan absensi wajah.',
+        ]);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created resource in storage (Absen Masuk dengan Wajah + Lokasi).
      */
-
     public function store(Request $request)
     {
-        // Set timezone
         date_default_timezone_set('Asia/Jakarta');
 
-        // Validate input
         $request->validate([
-            'id_user' => 'required|exists:users,id',
+            'face_descriptor' => 'required|string',
+            'photo_base64' => 'nullable|string',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
         ]);
 
-        // Get the current time
         $currentTime = Carbon::now('Asia/Jakarta');
 
-        // Find the user
-        $pegawai = User::find($request->id_user);
+        /** @var \App\Models\User|null $pegawai */
+        $pegawai = Auth::user();
         if (!$pegawai) {
-            return redirect()->route('welcome.create')->with('error', 'User tidak ditemukan!');
+            return $this->respond($request, false, 'User tidak ditemukan!', 404);
+        }
+
+        // 1. Verify office geofence location
+        $locationCheck = $this->biometric->verifyLocation((float) $request->latitude, (float) $request->longitude, $pegawai);
+        if (!$locationCheck['valid']) {
+            return $this->respond($request, false, $locationCheck['message'], 422);
+        }
+
+        // 2. Verify face descriptor against registered face
+        $verification = $this->biometric->verifyFaceDescriptor($pegawai, $request->face_descriptor);
+        if (!$verification['valid']) {
+            return $this->respond($request, false, $verification['message'], 422);
         }
 
         // Check if the user has already recorded attendance today
-        $sudahAbsen = Absensi::where('id_user', $pegawai->id)->whereDate('created_at', Carbon::today('Asia/Jakarta'))->first();
+        $sudahAbsen = Absensi::where('id_user', $pegawai->id)
+            ->whereDate('tanggal_absen', Carbon::today('Asia/Jakarta'))
+            ->first();
+
         if ($sudahAbsen) {
-            return redirect()->route('welcome.create')->with('error', 'Anda telah melakukan Absen Hari Ini!');
+            return $this->respond($request, false, 'Anda telah melakukan Absen Hari Ini!', 409);
         }
 
-        // Check for lateness
-        $note = null;
-        $latenessTime = Carbon::createFromTime(8, 0, 0, 'Asia/Jakarta');
-        if ($currentTime->greaterThan($latenessTime)) {
-            $note = 'Telat';
+        // Check for lateness and deduct salary automatically if configured
+        $lateness = $this->biometric->evaluateLatenessAndDeduct($pegawai, $currentTime);
+
+        $photoPath = null;
+        if ($request->filled('photo_base64')) {
+            $photoPath = $this->biometric->saveBase64Image($request->photo_base64, 'absensi', 'masuk_' . $pegawai->id);
         }
 
-        // Record attendance
         Absensi::create([
-            'id_user' => $request->id_user,
+            'id_user' => $pegawai->id,
             'tanggal_absen' => $currentTime->toDateString(),
             'jam_masuk' => $currentTime->toTimeString(),
-            'note' => $note,
+            'note' => $lateness['note'],
+            'menit_telat' => $lateness['menit_telat'],
+            'potongan_gaji' => $lateness['potongan_gaji'],
+            'photo' => $photoPath,
+            'metode_absen' => 'face_recognition',
+            'face_distance' => $verification['distance'],
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
+            'distance_meters' => $locationCheck['distance_meters'],
         ]);
 
-        return redirect()->route('welcome.index')->with('success', 'Absen Masuk berhasil disimpan!');
+        ActivityLog::record(
+            'absen_masuk',
+            "{$pegawai->nama_pegawai} melakukan absen masuk pukul {$currentTime->format('H:i')}" . ($lateness['note'] ? " ({$lateness['note']})" : ''),
+            null,
+            $pegawai->id
+        );
 
+        return $this->respond($request, true, 'Absen Masuk dengan wajah & lokasi berhasil disimpan!');
     }
 
     /**
-     * Display the specified resource.
+     * Update the specified resource in storage (Absen Pulang dengan Wajah + Lokasi).
      */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit($id)
-    {
-        $absensi = Absensi::findOrFail($id);
-        $pegawai = User::all();
-        return view('welcome.index', compact('absensi', 'pegawai'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    //
     public function update(Request $request, $id)
     {
-        date_default_timezone_set('Asia/Jakarta'); // Set time zone
+        date_default_timezone_set('Asia/Jakarta');
+
+        $request->validate([
+            'face_descriptor' => 'required|string',
+            'photo_base64' => 'nullable|string',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ]);
+
         $currentTime = Carbon::now('Asia/Jakarta');
         $today = Carbon::today('Asia/Jakarta')->format('Y-m-d');
 
-        // Retrieve today's attendance record for the given user
-        $absensi = Absensi::where('id_user', Auth::user()->id)
+        /** @var \App\Models\User $pegawai */
+        $pegawai = Auth::user();
+
+        $locationCheck = $this->biometric->verifyLocation((float) $request->latitude, (float) $request->longitude, $pegawai);
+        if (!$locationCheck['valid']) {
+            return $this->respond($request, false, $locationCheck['message'], 422);
+        }
+
+        $verification = $this->biometric->verifyFaceDescriptor($pegawai, $request->face_descriptor);
+        if (!$verification['valid']) {
+            return $this->respond($request, false, $verification['message'], 422);
+        }
+
+        $absensi = Absensi::where('id_user', $pegawai->id)
             ->where('tanggal_absen', $today)
             ->first();
 
         if (!$absensi) {
-            return redirect()->back()->with('error', 'Data absensi tidak ditemukan untuk hari ini.');
+            return $this->respond($request, false, 'Data absensi tidak ditemukan untuk hari ini.', 404);
         }
 
-        // Check if it's the correct time to perform check-out
-        // if ($currentTime->between(Carbon::createFromTime(15, 0, 0), Carbon::createFromTime(16, 0, 0))) {
-        // Update only if `jam_keluar` is not already set
         if (is_null($absensi->jam_keluar)) {
             $absensi->jam_keluar = $currentTime->toTimeString();
             $absensi->save();
 
-            return redirect()->back()->with('success', 'Absen pulang berhasil disimpan!');
-        } else {
-            return redirect()->back()->with('error', 'Anda sudah melakukan absen pulang hari ini.');
+            ActivityLog::record(
+                'absen_pulang',
+                "{$pegawai->nama_pegawai} melakukan absen pulang pukul {$currentTime->format('H:i')}",
+                null,
+                $pegawai->id
+            );
+
+            return $this->respond($request, true, 'Absen pulang dengan wajah & lokasi berhasil disimpan!');
         }
-        // } else {
-        //     return redirect()->back()->with('error', 'Absen pulang hanya bisa dilakukan antara 15:00 dan 16:00.');
-        // }
+
+        return $this->respond($request, false, 'Anda sudah melakukan absen pulang hari ini.', 409);
+    }
+
+    /**
+     * Return JSON for AJAX requests or redirect back for standard form submissions.
+     */
+    private function respond(Request $request, bool $success, string $message, int $status = 200)
+    {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => $success,
+                'message' => $message,
+            ], $success ? 200 : $status);
+        }
+
+        return redirect()->route('welcome.index')->with($success ? 'success' : 'error', $message);
     }
 
     public function absenSakit(Request $request)
@@ -182,6 +272,7 @@ class WelcomeController extends Controller
     
         // Mengambil data izin sakit hanya untuk hari ini
         $today = Carbon::today('Asia/Jakarta')->toDateString();
+        
         $izinSakitHariIni = Absensi::where('status', 'sakit')
             ->whereDate('tanggal_absen', $today)
             ->orderBy('created_at', 'desc')
@@ -212,10 +303,5 @@ class WelcomeController extends Controller
     {
         session(['izin_sakit_notif' => 0]); // Reset notifikasi di session
         return response()->json(['success' => true]);
-    }
-    
-    public function destroy($id)
-    {
-        //
     }
 }
